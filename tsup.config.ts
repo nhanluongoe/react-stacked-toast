@@ -5,6 +5,8 @@ const commonConfig: Options = {
   minify: true,
   dts: true,
   format: ['esm', 'cjs'],
+  // All entry points in each format must share the same toast store.
+  splitting: true,
   sourcemap: false,
   clean: true,
 };
