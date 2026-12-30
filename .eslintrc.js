@@ -1,5 +1,6 @@
 module.exports = {
   root: true,
+  settings: { react: { version: 'detect' } },
   env: {
     browser: true,
     es2021: true,
