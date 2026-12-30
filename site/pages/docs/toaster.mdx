@@ -1,90 +1,76 @@
 import Layout from '../../components/docs-layout';
 
 export const meta = {
-  title: '<Toaster /> API',
+  title: 'Toaster',
+  description:
+    'Choose where notifications appear, how many stack together, and how users dismiss them.',
 };
 
 export default ({ children }) => <Layout meta={meta}>{children}</Layout>;
 
-# `<Toaster />` API
+# Toaster
 
-Render one `<Toaster />` near the root of your application. It subscribes to toast state and displays the active stack.
+Mount `<Toaster />` once near your app’s root. It displays notifications created with [toast()](/docs/toast) and manages their timers.
 
-## Import
-
-```jsx
-import { Toaster } from 'react-stacked-toast/toaster';
-```
-
-You can also import `Toaster` from the root package:
+## Setup
 
 ```jsx
 import { Toaster } from 'react-stacked-toast';
+
+export default function App({ children }) {
+  return (
+    <>
+      <Toaster position="center" toastOptions={{ toastLimit: 4 }} />
+      {children}
+    </>
+  );
+}
 ```
 
-## Available options
+## Props
 
-```jsx
-import { Toaster } from 'react-stacked-toast/toaster';
+In v1.1.5, `Toaster` accepts `toastOptions` and `position` (`left`, `center`, or `right`). The additional positions, dismissal controls, and `useToast` hook below require a newer version.
 
-<Toaster
-  position="bottom-right"
-  closeButton
-  swipeToDismiss
-  toastOptions={{
-    duration: 3 * 1000,
-    icon: '👋',
-    toastLimit: 3,
-    style: {
-      backgroundColor: '#333',
-      color: '#fff',
-    },
-    className: 'toast',
-    viewportStyle: {
-      bottom: 24,
-    },
-    viewportClassName: 'toast-viewport',
-  }}
-/>;
-```
-
-| Prop             | Type          | Default   | Description                                            |
+| Prop             | Type          | Default   | Purpose                                                |
 | ---------------- | ------------- | --------- | ------------------------------------------------------ |
 | `position`       | ToastPosition | `'right'` | Anchor the stack to an edge of the screen.             |
-| `closeButton`    | boolean       | false     | Show a dismiss button on each notification.            |
-| `swipeToDismiss` | boolean       | false     | Dismiss with a horizontal swipe of at least 50 pixels. |
-| `toastOptions`   | object        | `{}`      | Options for customizing the appearance of toasts       |
+| `toastOptions`   | ToastsOptions | `{}`      | Set defaults for notifications.                        |
+| `closeButton`    | boolean       | `false`   | Show a dismiss button on each toast.                   |
+| `swipeToDismiss` | boolean       | `false`   | Dismiss with a horizontal swipe of at least 50 pixels. |
 
-| `toastOptions` option | Type          | Description                                                 |
-| --------------------- | ------------- | ----------------------------------------------------------- |
-| `duration`            | number        | The duration of each toast in milliseconds. Default is 3000 |
-| `icon`                | ReactNode     | The default icon for toast notifications.                   |
-| `style`               | CSSProperties | Inline styles applied to each toast.                        |
-| `className`           | string        | A class name applied to each toast.                         |
-| `toastLimit`          | number        | The maximum number of visible toasts. Default is 3.         |
-| `viewportStyle`       | CSSProperties | Inline styles applied to the toast viewport.                |
-| `viewportClassName`   | string        | A class name applied to the toast viewport.                 |
+## Position and dismissal
 
-## Usage
+Use `left`, `center`, or `right` for the top row. Hovering over the stack expands it and pauses its timers.
 
-Choose `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, or `bottom-right`. The shorter `left`, `center`, and `right` names select the corresponding top position.
-
-Hover the stack or focus a control inside it to expand the notifications and pause their timers. Press Escape to dismiss the notification with keyboard focus. The stack respects the reduced motion preference.
+For explicit placement, use `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, or `bottom-right`.
 
 ```jsx
-import { Toaster } from 'react-stacked-toast/toaster';
-
-export const App = () => (
-  <>
-    <Toaster position="right" />
-    {/* Other components */}
-  </>
-);
+<Toaster position="bottom-right" closeButton swipeToDismiss />
 ```
+
+Focusing a control inside a notification also expands the stack and pauses its timers. Press Escape to dismiss the focused toast. Animations respect the reduced motion preference.
+
+## Toast defaults
+
+Pass these options through `toastOptions`. A value on an individual toast overrides its matching default.
+
+| Option              | Type          | Purpose                                                                     |
+| ------------------- | ------------- | --------------------------------------------------------------------------- |
+| `duration`          | number        | Milliseconds before dismissal. Defaults to `3000`.                          |
+| `toastLimit`        | number        | Maximum stack size. Defaults to `3`. Adding another toast drops the oldest. |
+| `icon`              | ReactNode     | Replace the built-in icon.                                                  |
+| `style`             | CSSProperties | Set inline styles for each toast.                                           |
+| `className`         | string        | Apply a CSS class to each toast.                                            |
+| `viewportStyle`     | CSSProperties | Style the container around the stack.                                       |
+| `viewportClassName` | string        | Apply a CSS class to the container.                                         |
+
+See [Styling](/docs/styling) for examples of individual and global styles.
 
 ## Custom renderer
 
-Use `useToast` in place of the built-in toaster to render your own notifications. It accepts the same default toast options and manages expiration. Dismissed items have `visible` set to false during the exit delay.
+Use `useToast` in place of `<Toaster />` to build your own notification list. It accepts the same toast defaults and returns `toasts`, `toast`, and `dismiss`.
+
+Dismissed items have `visible` set to `false` during their exit animation. Filter them out to hide them immediately.
 
 ```jsx
 import { useToast } from 'react-stacked-toast';

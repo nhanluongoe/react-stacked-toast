@@ -2,59 +2,60 @@ import Layout from '../../components/docs-layout';
 
 export const meta = {
   title: 'Styling',
+  description:
+    'Style the full stack or customize a single toast with inline styles, classes, and icons.',
 };
 
 export default ({ children }) => <Layout meta={meta}>{children}</Layout>;
 
 # Styling
 
-You can style toasts globally with `toastOptions` on `<Toaster />`, or individually with the `toast()` API.
+Set a shared style on [Toaster](/docs/toaster) and override it for individual notifications with [toast()](/docs/toast).
 
 ## Global styling
 
-Pass `style` or `className` to `toastOptions` to style every toast rendered by that toaster.
+Pass `style` or `className` through `toastOptions` to apply the same treatment to every toast.
 
 ```jsx
-import { Toaster } from 'react-stacked-toast/toaster';
+import { Toaster } from 'react-stacked-toast';
 
 <Toaster
   toastOptions={{
+    className: 'notification',
     style: {
-      background: '#333',
+      background: '#25211d',
       color: '#fff',
+      borderRadius: 12,
     },
-    className: 'border border-red',
   }}
 />;
 ```
 
-You can also style the viewport. The viewport is the fixed container that holds the toast stack.
+## Individual styling
+
+Inline styles merge property by property. This toast keeps the rounded corners above while changing both colors. Its `className` replaces the shared class.
+
+```jsx
+import { toast } from 'react-stacked-toast';
+
+toast({
+  title: 'Breakfast is ready!',
+  icon: '🍞',
+  className: 'breakfast',
+  style: { background: '#fff5e9', color: '#78330c' },
+});
+```
+
+## Stack container
+
+Use `viewportStyle` and `viewportClassName` to style the fixed container around the entire stack. For example, move the stack below a fixed header.
 
 ```jsx
 <Toaster
+  position="center"
   toastOptions={{
-    viewportStyle: {
-      border: '1px solid red',
-    },
-    viewportClassName: 'custom-viewport',
+    viewportStyle: { top: 72 },
+    viewportClassName: 'notifications',
   }}
 />
-```
-
-## Individual styling
-
-Pass `style` or `className` to `toast()` to style one toast. Individual toast styles override matching `toastOptions` styles.
-
-```jsx
-import toast from 'react-stacked-toast/toast';
-
-toast({
-  title: 'Hello',
-  description: 'This is a toast',
-  style: {
-    background: '#333',
-    color: '#fff',
-  },
-  className: 'border border-red',
-});
 ```
