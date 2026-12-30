@@ -1,69 +1,33 @@
 import Layout from '../../components/docs-layout';
+import { Install, FirstToast } from '../../components/quick-start';
 
 export const meta = {
-  title: 'Documentation',
+  title: 'Getting started',
+  description:
+    'Install react-stacked-toast and show your first notification in a React app.',
 };
 
 export default ({ children }) => <Layout meta={meta}>{children}</Layout>;
 
-# Getting Started
+# Getting started
 
-React Stacked Toast gives you a small toast store and a single `<Toaster />` component for rendering stacked notifications.
+Add stacked notifications to your React app with one `<Toaster />` component. Call `toast()` anywhere you need to show a message.
 
-### Install with Yarn
+## Installation
 
-```sh
-yarn add react-stacked-toast
-```
+<Install />
 
-### Install with NPM
+## Your first toast
 
-```sh
-npm install react-stacked-toast
-```
+Mount `<Toaster />` once near the root of your app. Run this example a few times to stack notifications, then hover over the stack to expand it.
 
-## Quick usage
+<FirstToast />
 
-### 1. Add the `Toaster` component to your application
+The stack shows up to three notifications by default. Each stays visible for three seconds. Omit `position` to use the top-right corner, or try other positions in the [playground](/#playground).
 
-```jsx
-import { Toaster } from 'react-stacked-toast';
+## Focused imports
 
-const App = () => {
-  return (
-    <>
-      <Toaster />
-      {/* Other components */}
-    </>
-  );
-};
-```
-
-### 2. Use the `toast` API anywhere in your application
-
-```jsx
-import { toast } from 'react-stacked-toast';
-
-const Component = () => {
-  const handleClick = () => {
-    toast('Here is your toast!');
-
-    toast({
-      title: 'React Stacked Toast',
-      description: 'Here is your toast!',
-      icon: '🍞',
-    });
-  };
-
-  return <button onClick={handleClick}>Show toast</button>;
-};
-```
-
-## Package size
-
-The current build is about **9.9 kB packed** and **43.3 kB unpacked** based on `npm pack --dry-run`.
-
-The root import remains supported. If you prefer more focused entry points, you can import the toast API and toaster component separately:
+You can import the API and renderer separately. Use the same module format for both so they share a store.
 
 ```jsx
 import toast from 'react-stacked-toast/toast';

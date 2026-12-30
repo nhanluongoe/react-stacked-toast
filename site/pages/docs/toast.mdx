@@ -2,147 +2,124 @@ import Layout from '../../components/docs-layout';
 
 export const meta = {
   title: 'toast() API',
+  description:
+    'Create, update, and dismiss notifications, or show progress while a promise settles.',
 };
 
-# `toast()` API
+export default ({ children }) => <Layout meta={meta}>{children}</Layout>;
 
-Use `toast()` to create, update, dismiss, and remove notifications.
+# toast()
 
-## Import
+Call `toast()` with a message or an options object. It returns a string ID you can use to update or dismiss that notification.
 
-```js
-import toast from 'react-stacked-toast/toast';
-```
+## Basic usage
 
-You can also import `toast` from the root package:
+Mount a [Toaster](/docs/toaster) first, then call `toast` in an event handler.
 
 ```js
 import { toast } from 'react-stacked-toast';
+
+toast('Welcome back!');
 ```
 
-## Available toast options
+## Built-in types
 
-Per-toast options override matching options received from [`<Toaster />`](/docs/toaster).
+Each helper adds an icon and accepts the same options as `toast()`.
+
+```js
+toast.success('Changes saved.');
+toast.error('Upload failed.');
+toast.warning('Your session expires soon.');
+toast.loading('Loading your files…');
+```
+
+## Options
 
 ```jsx
 toast({
-  title: 'Hello world!',
-  description: 'This is a toast notification.',
+  title: 'Invitation sent',
+  description: 'Your teammate can now join the project.',
+  icon: '✉️',
   duration: 5000,
-  icon: '👋',
-  style: {
-    backgroundColor: '#333',
-    color: '#fff',
-  },
-  className: 'toast-dark',
 });
 ```
 
-| Option        | Type          | Description                                                             |
-| ------------- | ------------- | ----------------------------------------------------------------------- |
-| `id`          | string        | Reuse an existing id to update that toast.                              |
-| `title`       | ReactNode     | The title of the toast notification.                                    |
-| `description` | ReactNode     | The description of the toast notification.                              |
-| `duration`    | number        | The duration of the toast notification in milliseconds. Default is 3000 |
-| `icon`        | ReactNode     | The icon to be displayed in the toast notification.                     |
-| `style`       | CSSProperties | Inline styles for the toast notification.                               |
-| `className`   | string        | A class name for the toast notification.                                |
+| Option        | Type          | Purpose                                                        |
+| ------------- | ------------- | -------------------------------------------------------------- |
+| `id`          | string        | Reuse an ID to update an existing toast.                       |
+| `type`        | ToasterType   | Choose `default`, `success`, `error`, `warning`, or `loading`. |
+| `title`       | ReactNode     | Display the main message.                                      |
+| `description` | ReactNode     | Add a second line of detail.                                   |
+| `duration`    | number        | Time in milliseconds before dismissal. Defaults to `3000`.     |
+| `icon`        | ReactNode     | Supply a custom icon.                                          |
+| `style`       | CSSProperties | Override individual [style properties](/docs/styling).         |
+| `className`   | string        | Replace the default CSS class for this toast.                  |
 
-Set `duration` to `Infinity` to keep a toast visible until it is dismissed.
+Set `duration` to `Infinity` to keep a toast visible until dismissed.
 
-## Usage
+## Promise states
 
-### Basic toast
-
-```jsx
-toast('Hello world!');
-
-toast({
-  title: 'Hello world!',
-});
-
-toast({
-  title: (
-    <span>
-      Custom and <b>bold</b>
-    </span>
-  ),
-});
-```
-
-### Built-in types
+Use `toast.promise` to update a single toast as a task progresses. It returns the original promise, so you can still await its result.
 
 ```js
-toast.success({
-  title: 'Successfully created!',
-});
-toast.error({
-  title: 'This is an error!',
-});
-toast.loading({
-  title: 'Loading...',
-  description: 'We are making a toast.',
-});
-toast.warning({
-  title: 'Overcooked!',
-  description: 'Your toast is overcooked!',
+const save = new Promise((resolve) => setTimeout(resolve, 1500));
+
+toast.promise(save, {
+  loading: { title: 'Saving…' },
+  success: { title: 'Changes saved.' },
+  error: { title: 'Save failed.' },
 });
 ```
 
-### Custom styling
+In v1.1.5, use the object form above. Newer versions also accept strings and callbacks, keep the loading toast visible until the promise settles by default, and start a fresh timer for the result.
 
 ```js
-toast({
-  title: 'Why not a dark toast?',
-  icon: '👏',
-  style: {
-    borderRadius: '200px',
-    background: '#333',
-    color: '#fff',
-  },
-  className: 'toast-dark',
+toast.promise(saveFile(), {
+  loading: 'Saving…',
+  success: (file) => `Saved ${file.name}`,
+  error: (reason) => (reason instanceof Error ? reason.message : 'Save failed'),
 });
 ```
 
-### Promise states
+## Update a toast
+
+Pass the same `id` to replace a message in place. Set a finite duration again if the loading toast was persistent.
 
 ```js
-const resolveAfter3Sec = new Promise((resolve) => setTimeout(resolve, 3000));
-toast.promise(resolveAfter3Sec, {
-  loading: { title: 'Loading...', description: 'Waiting for 3 seconds.' },
-  success: { title: 'Success!', description: 'Your toast is ready.' },
-  error: { title: 'Error!', description: 'Your toast is burnt.' },
-});
+const id = toast.loading({ title: 'Sending…', duration: Infinity });
+toast.success({ id, title: 'Sent!', duration: 3000 });
 ```
 
-### Dismiss toasts
+In versions after v1.1.5, `toast.update` merges options and restarts the timer for an existing toast. It ignores unknown IDs.
 
 ```js
-const toastId = toast({ title: 'Hello world!' });
-toast.dismiss(toastId);
+toast.update(id, { title: 'Delivered', type: 'success', duration: 3000 });
+```
 
+## Dismiss and remove
+
+Use `dismiss` for an animated exit or `remove` for immediate removal. Omit the ID to clear the whole stack. In v1.1.5, `remove` always clears the whole stack.
+
+```js
+toast.dismiss(id);
 toast.dismiss();
-```
 
-### Render from the current toast
-
-Pass a function when the content needs access to the generated toast id.
-
-```jsx
-toast((t) => ({
-  title: (
-    <span>
-      Custom and <b>bold</b>
-      <button onClick={() => toast.dismiss(t.id)}>Dismiss</button>
-    </span>
-  ),
-}));
-```
-
-### Remove all toasts immediately
-
-```js
 toast.remove();
 ```
 
-export default ({ children }) => <Layout meta={meta}>{children}</Layout>;
+To remove a single toast immediately in newer versions, call `toast.remove(id)`.
+
+## Custom content
+
+Pass a function to access the generated ID inside your JSX.
+
+```jsx
+toast((item) => ({
+  title: 'New message',
+  description: (
+    <button type="button" onClick={() => toast.dismiss(item.id)}>
+      Dismiss
+    </button>
+  ),
+}));
+```

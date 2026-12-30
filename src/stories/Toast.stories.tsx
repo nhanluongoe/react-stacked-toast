@@ -398,3 +398,46 @@ export const CustomLimit: StoryFn<typeof Toaster> = () => {
     </div>
   );
 };
+
+export const InteractiveStack: StoryFn<typeof Toaster> = (args) => (
+  <div>
+    <Toaster {...args} />
+    <button
+      type="button"
+      onClick={() => {
+        toast.remove();
+        toast('Draft saved');
+        toast.success({
+          title: 'Upload complete',
+          description:
+            'All three files are now available to everyone in your workspace.',
+        });
+        toast.error('Connection lost');
+      }}
+    >
+      Show mixed heights
+    </button>
+    <button type="button" onClick={() => toast.remove()}>
+      Clear
+    </button>
+  </div>
+);
+InteractiveStack.args = {
+  position: 'bottom-right',
+  closeButton: true,
+  swipeToDismiss: true,
+  toastOptions: { duration: Infinity },
+};
+InteractiveStack.argTypes = {
+  position: {
+    control: 'select',
+    options: [
+      'top-left',
+      'top-center',
+      'top-right',
+      'bottom-left',
+      'bottom-center',
+      'bottom-right',
+    ],
+  },
+};

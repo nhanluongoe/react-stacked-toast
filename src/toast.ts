@@ -1,4 +1,9 @@
-import { toast } from './core/use-toast';
-
-export { toast };
-export default toast;
+export { toast, toast as default, useToast } from './core/use-toast';
+export type { ToastHandler, PromiseMessages } from './core/use-toast';
+export type {
+  Toast,
+  ToastOptions,
+  ToastsOptions,
+  ToastArg,
+  ToasterType,
+} from './core/types';

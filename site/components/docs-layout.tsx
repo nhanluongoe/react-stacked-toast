@@ -1,67 +1,106 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { MDXProvider } from '@mdx-js/react';
 import { NextSeo } from 'next-seo';
 import Link from 'next/link';
-import * as React from 'react';
-import { Footer } from './sections/footer';
-import GitHub from '../assets/github.svg';
+import { useRouter } from 'next/router';
+import { Icon } from './demo-icons';
+import { CodeBlock } from './code';
+import s from '../styles/docs.module.css';
 
-const TableItem: React.FC<{
-  href: string;
-  children?: React.ReactNode;
-}> = ({ children, href }) => (
-  <Link href={href}>
-    <button
-      type="button"
-      className="rounded px-3 py-1.5 transition-colors duration-200 relative block hover:text-toast-500 text-toast-700"
-    >
-      {children}
-    </button>
-  </Link>
-);
+const pages = [
+  { href: '/docs', label: 'Getting started', icon: 'rocket' },
+  { href: '/docs/toaster', label: 'Toaster', icon: 'stack' },
+  { href: '/docs/toast', label: 'toast()', icon: 'code' },
+  { href: '/docs/styling', label: 'Styling', icon: 'palette' },
+] as const;
 
-const TableHeader: React.FC<{
-  children?: React.ReactNode;
-}> = ({ children }) => (
-  <span className="px-3 mt-3 mb-1 text-sm font-semibold tracking-wide text-toast-900 uppercase">
-    {children}
-  </span>
-);
+const components = {
+  a: ({ href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <Link href={href} {...props} />
+  ),
+  pre: CodeBlock,
+  table: (props: React.ComponentProps<'table'>) => (
+    <div className={s.table}>
+      <table {...props} />
+    </div>
+  ),
+};
 
-export default function DocsLayout({ meta, children }) {
+function Contents({ article }: { article: React.RefObject<HTMLElement> }) {
+  const [headings, setHeadings] = useState<{ id: string; title: string }[]>([]);
+  useEffect(() => {
+    const sections = article.current.querySelectorAll('h2[id]');
+    setHeadings(
+      Array.from(sections, ({ id, textContent }) => ({
+        id,
+        title: textContent,
+      }))
+    );
+  }, [article]);
+  if (!headings.length) return null;
   return (
-    <div className="bg-white bg-opacity-50 min-h-screen flex flex-col">
-      <NextSeo titleTemplate="%s - react-stacked-toast" title={meta.title} />
+    <nav className={s.contents} aria-label="On this page">
+      <p>On this page</p>
+      {headings.map(({ id, title }) => (
+        <a key={id} href={`#${id}`}>
+          {title}
+        </a>
+      ))}
+    </nav>
+  );
+}
 
-      <div className="flex-1 mx-auto px-2 max-w-4xl w-full">
-        <header className=" col-start-1 col-end-6 mt-12 mb-16 px-2 flex justify-between items-center">
-          <a href="/" className="font-bold text-2xl">
-            react-stacked-toast
-          </a>
-          <a href="https://github.com/nhanluongoe/react-stacked-toast">
-            <GitHub />
-          </a>
-        </header>
+type DocsProps = {
+  meta: { title: string; description: string };
+  children: React.ReactNode;
+};
 
-        <div className="md:flex md:space-x-4">
-          <nav className="font-medium rounded-lg ">
-            <div className="flex flex-col mb-8 sticky top-0">
-              <TableHeader>Overview</TableHeader>
-              <TableItem href="/docs">Get Started</TableItem>
-
-              <TableHeader>API</TableHeader>
-              <TableItem href="/docs/toaster">Toaster</TableItem>
-              <TableItem href="/docs/toast">toast()</TableItem>
-
-              <TableHeader>Guide</TableHeader>
-              <TableItem href="/docs/styling">Styling</TableItem>
-            </div>
-          </nav>
-
-          <main className="col-span-4 w-full prose prose-toast text-toast-900 flex-1 pl-12 border-l border-toast-500">
-            {children}
-          </main>
-        </div>
-      </div>
-      <Footer />
+export default function DocsLayout({ meta, children }: DocsProps) {
+  const { pathname } = useRouter();
+  const article = useRef<HTMLElement>(null);
+  const current = pages.findIndex((page) => page.href === pathname);
+  const previous = pages[current - 1];
+  const next = pages[current + 1];
+  return (
+    <div className={s.layout}>
+      <NextSeo
+        title={meta.title}
+        titleTemplate="%s · react-stacked-toast"
+        description={meta.description}
+      />
+      <aside className={s.rail}>
+        <nav className={s.pages} aria-label="Documentation">
+          <p>Documentation</p>
+          {pages.map(({ href, label, icon }) => (
+            <Link
+              href={href}
+              key={href}
+              aria-current={pathname === href ? 'page' : undefined}
+            >
+              <Icon name={icon} />
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <Contents article={article} key={pathname} />
+      </aside>
+      <main ref={article} className={s.article}>
+        <MDXProvider components={components}>{children}</MDXProvider>
+        <nav aria-label="More documentation" className={s.pager}>
+          {previous && (
+            <Link href={previous.href} rel="prev">
+              <Icon name="previous" />
+              {previous.label}
+            </Link>
+          )}
+          {next && (
+            <Link href={next.href} rel="next">
+              {next.label}
+              <Icon name="next" />
+            </Link>
+          )}
+        </nav>
+      </main>
     </div>
   );
 }

@@ -1,146 +1,93 @@
-import React, { CSSProperties, HTMLAttributes } from 'react';
+import React from 'react';
 import { keyframes, styled } from '../core/goober';
-import { ReactChildren } from '../core/types';
 
-interface ToastViewportProps {
-  position: 'left' | 'center' | 'right';
-  children: ReactChildren;
-}
-
-const StyledToastViewport = styled('ul')`
+export const ToastViewport = styled('ul', React.forwardRef)`
   position: fixed;
   z-index: 3600;
-  display: flex;
-  max-height: 100vh;
-  padding: 8px;
-  top: 8px;
-  flex-direction: column;
-  width: 320px;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 32px));
+  height: var(--stack-height, 0px);
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  @media (prefers-reduced-motion: reduce) {
+    & li,
+    & li *,
+    & li *::before {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0s !important;
+      transition: none !important;
+    }
+  }
 `;
-
-const ToastViewport: React.FC<
-  ToastViewportProps & HTMLAttributes<HTMLUListElement>
-> = (props) => {
-  const { position, children, style, ...restProps } = props;
-  const positionStyle = calculatePosition(position);
-
-  return (
-    <StyledToastViewport
-      style={{
-        ...style,
-        ...positionStyle,
-      }}
-      {...restProps}
-    >
-      {children}
-    </StyledToastViewport>
-  );
-};
-ToastViewport.displayName = 'ToastViewport';
-
-function calculatePosition(
-  position: ToastViewportProps['position']
-): CSSProperties {
-  const positions = {
-    left: { left: '16px' },
-    right: { right: '60px' },
-    center: { left: '50%', transform: 'translateX(-50%)' },
-  };
-
-  return positions[position];
-}
-
-interface ToastProps {
-  visible?: boolean;
-  collapsed?: string;
-  idx?: number;
-  style?: CSSProperties;
-  className?: string;
-  children: ReactChildren;
-}
 
 const fadeOut = keyframes`
-  0% { opacity: 1; }
-  100% { opacity: 0; }
+  from { opacity: 1; }
+  to { opacity: 0; }
 `;
 const fadeIn = keyframes`
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 `;
-const StyledToast = styled('li')`
+
+export const Toast = styled('li')`
   display: flex;
-  position: absolute;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  position: absolute;
+  box-sizing: border-box;
   width: 100%;
   box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
-  transition: transform 0.5s ease;
+  transition: transform 0.35s ease;
+  animation: ${fadeIn} 0.5s forwards cubic-bezier(0.06, 0.71, 0.55, 1);
   background: #fff;
   color: #363636;
   border-radius: 8px;
   line-height: 1.3;
   padding: 16px;
-  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+  &[data-stacked='true'] {
+    height: var(--front-height);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  &[data-stacked='true'] > * {
+    opacity: 0;
+  }
+  &[aria-hidden='true'] {
+    animation-name: ${fadeOut};
+    pointer-events: none;
+  }
 `;
 
-const Toast: React.FC<ToastProps> = (props) => {
-  const {
-    collapsed,
-    idx,
-    style = {},
-    children,
-    className = '',
-    visible,
-  } = props;
-  const animationStyle = calculateAnimationStyle(idx!, collapsed!);
+export const CloseButton = styled('button')`
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 6px;
+  &:focus-visible {
+    outline: 2px solid currentColor;
+  }
+`;
 
-  return (
-    <StyledToast
-      style={{
-        ...animationStyle,
-        animation: `${
-          visible ? fadeIn : fadeOut
-        } 0.5s forwards cubic-bezier(0.06, 0.71, 0.55, 1)`,
-        ...style,
-      }}
-      className={className}
-    >
-      {children}
-    </StyledToast>
-  );
-};
-Toast.displayName = 'Toast';
-
-function calculateAnimationStyle(
-  idx: number,
-  collapsed: string
-): CSSProperties {
-  const transformValue =
-    collapsed === 'true'
-      ? `scaleX(${1 - idx * 0.05})`
-      : `translateY(${idx * 100}%)`;
-
-  return {
-    zIndex: 5500 - idx!,
-    transform: transformValue,
-    top: `${idx! * 10}px`,
-  };
-}
-
-const ToastTitle = styled('div')`
+export const ToastTitle = styled('div')`
   font-size: 1rem;
   font-weight: 600;
   color: inherit;
   text-align: left;
   margin: 0;
 `;
-ToastTitle.displayName = 'ToastTitle';
 
-const ToastDescription = styled('div')`
+export const ToastDescription = styled('div')`
   font-size: 0.875rem;
   color: inherit;
   text-align: left;
   margin: 0;
 `;
-ToastDescription.displayName = 'ToastDescription';
-
-export { Toast, ToastDescription, ToastTitle, ToastViewport };
