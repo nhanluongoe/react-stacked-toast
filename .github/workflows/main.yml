@@ -41,5 +41,14 @@ jobs:
       - name: Build package
         run: yarn build
 
+      - name: Test package entry points
+        run: yarn test:package
+
+      - name: Check documentation types
+        working-directory: site
+        run: |
+          yarn install --frozen-lockfile
+          yarn tsc --noEmit
+
       - name: Check commits messages
         uses: wagoid/commitlint-github-action@v5
