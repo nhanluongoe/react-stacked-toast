@@ -18,7 +18,7 @@ https://github.com/nhanluongoe/react-stacked-toast/assets/42910096/ad5cf539-0c47
 
 - 🎨 **Customizable**: You can customize the toast notification by passing a React component
 
-- 🪶 **Small**: Published package is about 9.9 kB packed with optional subpath exports for focused imports
+- 🪶 **Small**: Import the API and renderer separately with `react-stacked-toast/toast` and `react-stacked-toast/toaster`
 
 ## 🏃 Getting started
 
@@ -36,15 +36,17 @@ yarn add react-stacked-toast
 
 ## 📚 Usage
 
-### 1. Add the `Toaster` component to the your application
+### 1. Add the `Toaster` component to your application
 
 ```tsx
 import { Toaster } from 'react-stacked-toast';
 
 const App = () => {
   return (
-    <Toaster />
-    // Other components
+    <>
+      <Toaster position="bottom-right" closeButton swipeToDismiss />
+      {/* Other components */}
+    </>
   );
 };
 ```
@@ -64,7 +66,6 @@ const Component = () => {
       title: 'React Stacked Toast',
       description: 'Here is your toast!',
       icon: '🍞',
-      ...
     });
   };
 
@@ -73,6 +74,28 @@ const Component = () => {
 ```
 
 ## 🔧 API
+
+Use the returned ID to update, dismiss, or immediately remove a notification.
+
+```tsx
+const id = toast.loading({ title: 'Uploading…', duration: Infinity });
+toast.update(id, { title: 'Uploaded', type: 'success', duration: 3000 });
+// toast.dismiss(id) fades out one toast. toast.remove(id) removes it immediately.
+```
+
+For asynchronous work, `toast.promise` keeps the loading toast visible until the promise settles.
+
+```tsx
+toast.promise(saveFile(), {
+  loading: 'Saving…',
+  success: (file) => `Saved ${file.name}`,
+  error: (reason) => (reason instanceof Error ? reason.message : 'Save failed'),
+});
+```
+
+Choose a top or bottom position with left, center, or right alignment. Short names such as `right` still select the top row. Hover or focus a control to expand the stack and pause the timers. Escape dismisses the focused notification.
+
+For custom rendering, use the exported `useToast()` hook in place of `<Toaster />`. It returns `toasts`, `toast`, and `dismiss`. TypeScript consumers can import `Toast`, `ToastOptions`, `ToastsOptions`, `ToastPosition`, and `ToasterProps` from the package root.
 
 Full documentation can be found here on [react-stacked-toast](https://react-stacked-toast.vercel.app/).
 

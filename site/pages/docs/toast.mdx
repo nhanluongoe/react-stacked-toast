@@ -106,6 +106,18 @@ toast({
 
 ### Promise states
 
+The loading notification stays visible until the promise settles unless you specify a loading duration. Success and error start fresh with their own content and duration. The method returns the original promise.
+
+```js
+toast.promise(saveFile(), {
+  loading: 'Saving…',
+  success: (file) => `Saved ${file.name}`,
+  error: (reason) => (reason instanceof Error ? reason.message : 'Save failed'),
+});
+```
+
+You can also provide options for each state.
+
 ```js
 const resolveAfter3Sec = new Promise((resolve) => setTimeout(resolve, 3000));
 toast.promise(resolveAfter3Sec, {
@@ -113,6 +125,15 @@ toast.promise(resolveAfter3Sec, {
   success: { title: 'Success!', description: 'Your toast is ready.' },
   error: { title: 'Error!', description: 'Your toast is burnt.' },
 });
+```
+
+### Update a toast
+
+`toast.update` merges the supplied options into an existing notification and restarts its timer. An unknown ID is ignored.
+
+```js
+const id = toast.loading({ title: 'Sending…', duration: Infinity });
+toast.update(id, { title: 'Sent', type: 'success', duration: 3000 });
 ```
 
 ### Dismiss toasts
@@ -139,9 +160,11 @@ toast((t) => ({
 }));
 ```
 
-### Remove all toasts immediately
+### Remove toasts immediately
 
 ```js
+const id = toast('Hello');
+toast.remove(id);
 toast.remove();
 ```
 
