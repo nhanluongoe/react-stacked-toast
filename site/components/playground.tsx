@@ -176,6 +176,25 @@ export function Playground({
   preview,
 }: Props) {
   const stage = useRef<HTMLDivElement>(null);
+
+  // Browsers skip mouseout when the hovered toast is removed, which would leave
+  // the stack's timers paused. Send it once the pointer reaches something else.
+  useEffect(() => {
+    let inside = false;
+    function trackPointer({ target }: MouseEvent) {
+      const stack = stage.current.querySelector('ul');
+      const over = stack.contains(target as Node);
+      if (inside && !over) {
+        stack.dispatchEvent(
+          new MouseEvent('mouseout', { bubbles: true, relatedTarget: target })
+        );
+      }
+      inside = over;
+    }
+    document.addEventListener('mouseover', trackPointer);
+    return () => document.removeEventListener('mouseover', trackPointer);
+  }, []);
+
   return (
     <section
       id="playground"
@@ -242,7 +261,6 @@ export function Playground({
           <Toaster
             position={position}
             toastOptions={{
-              duration: Infinity,
               viewportClassName: s.stack,
               className: s.card,
             }}
@@ -250,7 +268,7 @@ export function Playground({
         </div>
         <span className={s.hint}>
           <Icon name="pointer" size={15} />
-          <span className={s.hover}>Hover to expand</span>
+          <span className={s.hover}>Hover to expand and pause</span>
           <button
             type="button"
             className={s.tap}
