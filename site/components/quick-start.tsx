@@ -77,18 +77,7 @@ export function FirstToast() {
           </button>
         }
       />
-      <div aria-live="polite">
-        <Toaster
-          position="center"
-          toastOptions={{
-            viewportStyle: {
-              width: 'min(320px, calc(100vw - 32px))',
-              padding: 0,
-            },
-            className: s.notification,
-          }}
-        />
-      </div>
+      <Toaster position="center" toastOptions={{ className: s.notification }} />
     </>
   );
 }

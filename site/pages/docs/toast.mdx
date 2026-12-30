@@ -71,7 +71,7 @@ toast.promise(save, {
 });
 ```
 
-In v1.1.5, use the object form above. Newer versions also accept strings and callbacks, keep the loading toast visible until the promise settles by default, and start a fresh timer for the result.
+The loading toast stays visible until the promise settles, then the result starts a fresh timer. Each state also accepts a string, and `success` and `error` accept a callback that receives the result or reason.
 
 ```js
 toast.promise(saveFile(), {
@@ -90,7 +90,7 @@ const id = toast.loading({ title: 'Sending…', duration: Infinity });
 toast.success({ id, title: 'Sent!', duration: 3000 });
 ```
 
-In versions after v1.1.5, `toast.update` merges options and restarts the timer for an existing toast. It ignores unknown IDs.
+Use `toast.update` to change part of a toast. It merges options and restarts the timer for an existing toast. It ignores unknown IDs.
 
 ```js
 toast.update(id, { title: 'Delivered', type: 'success', duration: 3000 });
@@ -98,16 +98,15 @@ toast.update(id, { title: 'Delivered', type: 'success', duration: 3000 });
 
 ## Dismiss and remove
 
-Use `dismiss` for an animated exit or `remove` for immediate removal. Omit the ID to clear the whole stack. In v1.1.5, `remove` always clears the whole stack.
+Use `dismiss` for an animated exit or `remove` for immediate removal. Omit the ID to clear the whole stack.
 
 ```js
 toast.dismiss(id);
 toast.dismiss();
 
+toast.remove(id);
 toast.remove();
 ```
-
-To remove a single toast immediately in newer versions, call `toast.remove(id)`.
 
 ## Custom content
 

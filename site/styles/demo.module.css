@@ -434,17 +434,11 @@
 .stage:is(:hover, :focus-within) {
   height: 218px;
 }
-.stage:has(li:only-child):is(:hover, :focus-within) {
+.stage:has(li:only-child) {
   height: 66px;
 }
 .stage:has(li:nth-child(2):last-child):is(:hover, :focus-within) {
   height: 142px;
-}
-.stage:focus-within li:nth-child(2) {
-  transform: translateY(100%) !important;
-}
-.stage:focus-within li:nth-child(3) {
-  transform: translateY(200%) !important;
 }
 .preview:has(.stage:is(:hover, :focus-within)) :is(.hint, .previewBar span) {
   visibility: hidden;
@@ -733,9 +727,6 @@
     animation-iteration-count: 1 !important;
     transition: none !important;
   }
-}
-.stage:focus {
-  outline: none;
 }
 @media (max-width: 900px) {
   .preview .stage {

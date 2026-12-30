@@ -10,13 +10,24 @@ https://github.com/nhanluongoe/react-stacked-toast/assets/42910096/ad5cf539-0c47
   When one toast is not enough, stack them up!
 </p>
 
+<p align="center">
+  <a href="https://react-stacked-toast.vercel.app/">Live demo</a> ·
+  <a href="https://react-stacked-toast.vercel.app/docs">Documentation</a>
+</p>
+
 ## 🔥 Features
 
-- 📦 **Stackable**: Toast notifications are able to stack up on top of each other
+- 📦 **Stackable**: Notifications of any height stack up, then expand on hover or focus
 
 - 🎯 **Simple**: Easy to use APIs with minimal setup
 
-- 🎨 **Customizable**: You can customize the toast notification by passing a React component
+- 📍 **Flexible**: Six screen positions, with an optional close button and swipe to dismiss
+
+- ⏳ **Promise-aware**: One toast follows a task from loading to success or error
+
+- ♿ **Accessible**: Screen reader announcements, keyboard dismissal, and reduced motion support
+
+- 🎨 **Customizable**: Bring your own icons, styles, and React content, or build a custom renderer with `useToast`
 
 - 🪶 **Small**: Import the API and renderer separately with `react-stacked-toast/toast` and `react-stacked-toast/toaster`
 
@@ -75,15 +86,20 @@ const Component = () => {
 
 ## 🔧 API
 
-Use the returned ID to update, dismiss, or immediately remove a notification.
+### Toast types
 
 ```tsx
-const id = toast.loading({ title: 'Uploading…', duration: Infinity });
-toast.update(id, { title: 'Uploaded', type: 'success', duration: 3000 });
-// toast.dismiss(id) fades out one toast. toast.remove(id) removes it immediately.
+toast.success('Changes saved.');
+toast.error('Upload failed.');
+toast.warning('Your session expires soon.');
+toast.loading('Loading your files…');
 ```
 
-For asynchronous work, `toast.promise` keeps the loading toast visible until the promise settles.
+Each toast disappears after 3 seconds. Pass a `duration` in milliseconds to change that, or `Infinity` to keep it until dismissed.
+
+### Follow a promise
+
+The loading toast stays visible until the promise settles. The result then replaces it and starts its own timer.
 
 ```tsx
 toast.promise(saveFile(), {
@@ -93,11 +109,38 @@ toast.promise(saveFile(), {
 });
 ```
 
-Choose a top or bottom position with left, center, or right alignment. Short names such as `right` still select the top row. Hover or focus a control to expand the stack and pause the timers. Escape dismisses the focused notification.
+### Update, dismiss, and remove
 
-For custom rendering, use the exported `useToast()` hook in place of `<Toaster />`. It returns `toasts`, `toast`, and `dismiss`. TypeScript consumers can import `Toast`, `ToastOptions`, `ToastsOptions`, `ToastPosition`, and `ToasterProps` from the package root.
+Every toast returns an ID, except `toast.promise`, which returns the original promise.
 
-Full documentation can be found here on [react-stacked-toast](https://react-stacked-toast.vercel.app/).
+```tsx
+const id = toast.loading({ title: 'Uploading…', duration: Infinity });
+
+toast.update(id, { title: 'Uploaded', type: 'success', duration: 3000 });
+toast.dismiss(id); // Fade out
+toast.remove(id); // Remove immediately
+```
+
+Call `toast.dismiss()` or `toast.remove()` without an ID to clear the whole stack.
+
+### `Toaster` props
+
+| Prop             | Default   | Purpose                                                                                                                |
+| ---------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `position`       | `'right'` | `top` or `bottom` with `left`, `center`, or `right`, such as `bottom-right`. Short names like `right` use the top row. |
+| `closeButton`    | `false`   | Show a dismiss button on each toast.                                                                                   |
+| `swipeToDismiss` | `false`   | Dismiss with a horizontal swipe.                                                                                       |
+| `toastOptions`   | `{}`      | Defaults for every toast, such as `duration`, `className`, `style`, and `toastLimit` (`3`).                            |
+
+Hovering over the stack or focusing a control inside it expands the stack and pauses the timers. Press Escape to dismiss the focused toast.
+
+### Custom rendering
+
+Use the `useToast()` hook in place of `<Toaster />` to render notifications yourself. It returns `toasts`, `toast`, and `dismiss`.
+
+TypeScript types, including `Toast`, `ToastOptions`, `ToastsOptions`, `ToastPosition`, and `ToasterProps`, are exported from the package root.
+
+See the [full documentation](https://react-stacked-toast.vercel.app/docs) for every option and more examples.
 
 ## 🙏 Acknowledgements
 

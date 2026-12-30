@@ -3779,10 +3779,10 @@ react-dom@^18.2.0:
     loose-envify "^1.1.0"
     scheduler "^0.23.0"
 
-react-stacked-toast@1.1.5:
-  version "1.1.5"
-  resolved "https://registry.yarnpkg.com/react-stacked-toast/-/react-stacked-toast-1.1.5.tgz#fde609929cef5b063d8684639f377e3700214d09"
-  integrity sha512-BMS4eMFL2I1SIJxCBvEnYUqr0s/fooHespqFtQRBuh5UeSV75IPov6w+35fGl3j2+/Ik4ohLlkuAoNV05McsQg==
+react-stacked-toast@1.2.0:
+  version "1.2.0"
+  resolved "https://registry.yarnpkg.com/react-stacked-toast/-/react-stacked-toast-1.2.0.tgz#59acbf63ba00dd6d7bf72ffc09129e052f423161"
+  integrity sha512-KS8CzA19cHZYiWIJKpZE1yXZTE8axmtx59OnjRq7sDhDOgCWnK431OEv1ZAljqCiu8G1FFSfAPFOy/O4UOW2sA==
   dependencies:
     csstype "^3.0.10"
     goober "^2.1.19"
