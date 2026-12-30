@@ -49,7 +49,7 @@ const StyledClose = styled('i')`
   }
   &::after,
   &::before {
-    color: ##ff4b4b;
+    color: #ff4b4b;
     content: '';
     display: block;
     box-sizing: border-box;

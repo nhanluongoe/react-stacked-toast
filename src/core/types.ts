@@ -15,7 +15,7 @@ export type Toast = {
   description?: React.ReactNode;
   title?: React.ReactNode;
   icon?: React.ReactNode;
-  duration?: number; // miliseconds
+  duration?: number; // milliseconds
   style?: CSSProperties;
   className?: string;
 };
@@ -30,12 +30,4 @@ export type ToastsOptions = Partial<
 
 export type ToastOptions = Partial<Toast>;
 
-export type ReactChildren =
-  | React.JSX.Element
-  | React.JSX.Element[]
-  | string
-  | null;
-
 export type ToastArg = ToastOptions | ((toast: Toast) => ToastOptions) | string;
-
-export const isFunction = (fn: any): fn is Function => typeof fn === 'function';

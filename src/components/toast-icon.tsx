@@ -24,6 +24,7 @@ const AnimatedIconWrapper = styled('div')`
   transform: scale(0.6);
   opacity: 0.4;
   min-width: 20px;
+  flex-shrink: 0;
   animation: ${enter} 0.3s 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275)
     forwards;
 `;
@@ -51,11 +52,10 @@ const ToastIcon: React.FC<ToastIconProps> = (props) => {
     return null;
   };
 
-  const hasIcon = renderIcon() !== null;
-
-  if (!hasIcon) return null;
-
-  return <AnimatedIconWrapper>{renderIcon()}</AnimatedIconWrapper>;
+  const builtInIcon = renderIcon();
+  return builtInIcon ? (
+    <AnimatedIconWrapper aria-hidden="true">{builtInIcon}</AnimatedIconWrapper>
+  ) : null;
 };
 
 export default ToastIcon;
