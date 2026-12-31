@@ -3,6 +3,7 @@ coverage
 storybook-static
 .prettierignore
 yarn.lock
+storybook.lock
 *.snap
 .npmrc
 .husky
