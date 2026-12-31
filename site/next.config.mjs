@@ -12,29 +12,10 @@ const withMDX = nextMdx({
   },
 });
 
-const withSvgr = (nextConfig = {}) => {
-  return {
-    ...nextConfig,
-    webpack(config, options) {
-      config.module.rules.push({
-        test: /.svg$/,
-        use: ['@svgr/webpack'],
-      });
-
-      if (typeof nextConfig.webpack === 'function') {
-        return nextConfig.webpack(config, options);
-      }
-
-      return config;
-    },
-  };
-};
-
 export default withPlugins([
   withMDX({
     pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   }),
-  withSvgr,
   {
     eslint: {
       // Warning: This allows production builds to successfully complete even if

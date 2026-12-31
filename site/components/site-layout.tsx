@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GeistSans } from 'geist/font/sans';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import Github from '../assets/github.svg';
-import { BreadMark, Icon } from './demo-icons';
+import { BreadMark, GithubMark, Icon } from './demo-icons';
 import { Footer } from './sections/footer';
 import s from '../styles/demo.module.css';
 
@@ -48,12 +47,7 @@ export default function SiteLayout({
               href="https://github.com/nhanluongoe/react-stacked-toast"
               aria-label="GitHub repository"
             >
-              <Github
-                viewBox="0 0 24 24"
-                width={19}
-                height={19}
-                aria-hidden="true"
-              />
+              <GithubMark />
               <span>GitHub</span>
             </a>
             <button

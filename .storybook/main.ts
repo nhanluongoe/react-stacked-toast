@@ -1,4 +1,7 @@
-import type { StorybookConfig } from '@storybook/react-webpack5';
+import type { StorybookConfig } from '@storybook/react-vite';
+import react from '@vitejs/plugin-react';
+import { mergeConfig } from 'vite';
+
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|ts|tsx)'],
   addons: [
@@ -7,29 +10,12 @@ const config: StorybookConfig = {
     '@storybook/addon-interactions',
   ],
   framework: {
-    name: '@storybook/react-webpack5',
+    name: '@storybook/react-vite',
     options: {},
   },
   docs: {
     autodocs: 'tag',
   },
-  webpackFinal: async (config) => {
-    config.module?.rules?.push({
-      test: /\.[jt]sx?$/,
-      exclude: /node_modules/,
-      use: {
-        loader: require.resolve('babel-loader'),
-        options: {
-          presets: [
-            require.resolve('@babel/preset-env'),
-            [require.resolve('@babel/preset-react'), { runtime: 'automatic' }],
-            require.resolve('@babel/preset-typescript'),
-          ],
-        },
-      },
-    });
-
-    return config;
-  },
+  viteFinal: (config) => mergeConfig(config, { plugins: [react()] }),
 };
 export default config;
